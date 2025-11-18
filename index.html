@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- Design System & Variables --- */
+        :root {
+            --primary: #4A90E2;
+            --primary-dark: #357ABD;
+            --secondary: #6C757D;
+            --success: #28A745;
+            --danger: #DC3545;
+            --warning: #FFC107;
+            --info: #17A2B8;
+            --light: #F8F9FA;
+            --dark: #212529;
+            --white: #FFFFFF;
+            --gray: #E9ECEF;
+            --gray-light: #f5f7fa;
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 15px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --bottom-nav-height: 70px;
+        }
+
+        /* --- General & Full-Page Styles --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-family);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow: hidden; /* Prevent body scroll */
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            background-color: var(--white);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Prevent container scroll */
+        }
+
+        /* --- View Management --- */
+        .view {
+            display: none;
+            padding: 20px;
+            padding-bottom: calc(var(--bottom-nav-height) + 20px);
+            flex-grow: 1;
+            overflow-y: auto;
+            height: calc(100vh - var(--bottom-nav-height)); /* Explicit height calculation */
+        }
+        .view.active {
+            display: block;
+        }
+       
+        /* Center content for wider screens */
+        .view > * {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .view > h2, .view > .card {
+            max-width: 100%;
+        }
+
+        /* --- Login View --- */
+        #loginView {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 30px;
+            text-align: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-y: auto; /* Allow login view to scroll if needed */
+        }
+       
+        #loginView .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 400px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+       
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+       
+        #loginView .logo {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+       
+        #loginView h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+       
+        #loginView p {
+            color: var(--secondary);
+            margin-bottom: 2rem;
+        }
+       
+        #loginView .input-group {
+            width: 100%;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+       
+        #loginView .input-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 1px solid #ced4da;
+            border-radius: var(--border-radius-sm);
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: var(--light);
+        }
+       
+        #loginView .input-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.25);
+            background-color: var(--white);
+        }
+       
+        #loginView .input-group .icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: var(--secondary);
+        }
+       
+        #loginView button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+        }
+       
+        #loginView button:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+       
+        #loginView .demo-info {
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            color: var(--secondary);
+            background-color: var(--light);
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+        }
+       
+        #loginView .demo-info strong {
+            color: var(--dark);
+        }
+
+        /* --- Content Styling --- */
+        h2 {
+            margin-bottom: 20px;
+            color: var(--dark);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+        }
+       
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            margin: 5px;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+       
+        .btn:active {
+            transform: scale(0.98);
+        }
+       
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+       
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            box-shadow: var(--shadow-md);
+        }
+       
+        .btn-success {
+            background-color: var(--success);
+            color: var(--white);
+        }
+       
+        .btn-success:hover {
+            background-color: #218838;
+            box-shadow: var(--shadow-md);
+        }
+       
+        .btn-danger {
+            background-color: var(--danger);
+            color: var(--white);
+        }
+       
+        .btn-danger:hover {
+            background-color: #c82333;
+            box-shadow: var(--shadow-md);
+        }
+       
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: var(--white);
+        }
+       
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            box-shadow: var(--shadow-md);
+        }
+       
+        .btn-block {
+            display: block;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            padding: 20px;
+            margin-top: 20px;
+            transition: var(--transition);
+        }
+       
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+       
+        .card-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+       
+        .card p {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+       
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+       
+        .status-present {
+            background-color: var(--success);
+        }
+       
+        .status-absent {
+            background-color: var(--danger);
+        }
+
+        /* Profile Details Styling */
+        .profile-detail-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--gray);
+            transition: var(--transition);
+        }
+       
+        .profile-detail-item:hover {
+            background-color: var(--gray-light);
+            border-radius: var(--border-radius-sm);
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+       
+        .profile-detail-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+       
+        .profile-detail-item .icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+            width: 30px;
+            text-align: center;
+            color: var(--primary);
+        }
+       
+        .profile-detail-item .details .label {
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+       
+        .profile-detail-item .details .value {
+            color: var(--dark);
+            font-size: 1rem;
+        }
+
+        /* --- Bottom Navigation --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: var(--bottom-nav-height);
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+       
+        .bottom-nav a {
+            text-decoration: none;
+            color: var(--secondary);
+            text-align: center;
+            font-size: 0.75rem;
+            transition: var(--transition);
+            flex-grow: 1;
+            padding: 5px 0;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+       
+        .bottom-nav a.active {
+            color: var(--primary);
+        }
+       
+        .bottom-nav a.active::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 3px;
+            background-color: var(--primary);
+            border-radius: 3px;
+        }
+       
+        .bottom-nav a span {
+            display: block;
+            font-size: 1.8rem;
+            padding: 5px 0;
+        }
+       
+        .bottom-nav a:hover {
+            color: var(--primary);
+        }
+
+        /* --- Admin Dashboard --- */
+        .admin-section {
+            margin-bottom: 30px;
+        }
+       
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            box-shadow: var(--shadow-sm);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+       
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray);
+        }
+       
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+       
+        tbody tr:nth-of-type(even) {
+            background-color: #fcfcfd;
+        }
+       
+        tbody tr:hover {
+            background-color: var(--gray-light);
+        }
+       
+        .form-group {
+            margin-bottom: 15px;
+        }
+       
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+       
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: var(--border-radius-sm);
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: var(--light);
+        }
+       
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+       
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.25);
+            background-color: var(--white);
+        }
+       
+        .hidden {
+            display: none;
+        }
+       
+        /* --- Loading Spinner --- */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid var(--white);
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+       
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+       
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            .view {
+                padding: 15px;
+                padding-bottom: calc(var(--bottom-nav-height) + 15px);
+            }
+           
+            .card {
+                padding: 15px;
+            }
+           
+            h2 {
+                font-size: 1.3rem;
+            }
+           
+            .bottom-nav a span {
+                font-size: 1.5rem;
+            }
+           
+            table {
+                font-size: 0.9rem;
+            }
+           
+            th, td {
+                padding: 8px 10px;
+            }
+           
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+       
+        /* --- Animation for View Transitions --- */
+        .view {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+       
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+       
+        /* --- Custom Scrollbar --- */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+       
+        ::-webkit-scrollbar-track {
+            background: var(--light);
+        }
+       
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 4px;
+        }
+       
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- LOGIN VIEW -->
+        <div id="loginView" class="view">
+            <div class="login-container">
+                <div class="logo">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <h1>Attendance Portal</h1>
+                <p>Enter your Employee ID to continue.</p>
+                <div class="input-group">
+                    <span class="icon">
+                        <i class="fas fa-id-badge"></i>
+                    </span>
+                    <input type="text" id="empIdInput" placeholder="e.g., EMP001" autocomplete="off">
+                </div>
+                <button id="loginBtn">Login</button>
+                <div class="demo-info">
+                    <strong>Demo Credentials:</strong><br>
+                    Admin: EMP001<br>
+                    Employee: EMP002
+                </div>
+            </div>
+        </div>
+
+        <!-- APP VIEW (for both Emp and Admin) -->
+        <div id="appView" class="view-container" style="display: none; width: 100%; height: 100%;">
+            <!-- Attendance View -->
+            <div id="attendanceView" class="view active">
+                <h2>
+                    <i class="fas fa-calendar-check"></i>
+                    Mark Attendance
+                </h2>
+                <p id="attendanceDate" style="color: var(--secondary); margin-bottom: 20px;"></p>
+                <div id="attendanceActions">
+                    <!-- Buttons will be dynamically inserted here -->
+                </div>
+                <div id="attendanceStatus" class="card">
+                    <!-- Status will be shown here -->
+                </div>
+                <p style="font-size: 0.8em; color: var(--secondary); margin-top: 15px;">
+                    <i class="fas fa-info-circle"></i>
+                    Note: Location name is fetched in real-time and may take a few seconds.
+                </p>
+            </div>
+
+            <!-- Profile View -->
+            <div id="profileView" class="view">
+                <h2>
+                    <i class="fas fa-user"></i>
+                    My Profile
+                </h2>
+                <div id="profileDetails" class="card">
+                    <!-- Profile info will be inserted here -->
+                </div>
+                <div class="profile-actions" style="margin-top: 20px;">
+                    <button class="btn btn-danger btn-block" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard View -->
+            <div id="adminView" class="view">
+                <h2>
+                    <i class="fas fa-tachometer-alt"></i>
+                    Admin Dashboard
+                </h2>
+               
+                <div class="admin-section card">
+                    <div class="card-title">
+                        <i class="fas fa-users"></i>
+                        Manage Users
+                    </div>
+                    <button class="btn btn-primary" id="showAddUserFormBtn">
+                        <i class="fas fa-user-plus"></i>
+                        Add New User
+                    </button>
+                    <div id="userFormContainer" class="hidden" style="margin-top: 20px;">
+                        <form id="userForm">
+                            <div class="form-group">
+                                <label for="userId">Employee ID</label>
+                                <input type="text" id="userId" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="userName">Name</label>
+                                <input type="text" id="userName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="userDob">Date of Birth</label>
+                                <input type="date" id="userDob" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="userGender">Gender</label>
+                                <select id="userGender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="userPhone">Phone</label>
+                                <input type="tel" id="userPhone" placeholder="+1234567890">
+                            </div>
+                            <div class="form-group">
+                                <label for="userAddress">Address</label>
+                                <textarea id="userAddress"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="userSalary">Salary</label>
+                                <input type="number" id="userSalary" placeholder="Annual Salary">
+                            </div>
+                            <div class="form-group">
+                                <label for="userRole">Role</label>
+                                <select id="userRole">
+                                    <option value="employee">Employee</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="userPassword">Password</label>
+                                <input type="password" id="userPassword" required>
+                            </div>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i>
+                                Save User
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="cancelUserFormBtn">
+                                <i class="fas fa-times"></i>
+                                Cancel
+                            </button>
+                        </form>
+                    </div>
+                    <table id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- User rows -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="admin-section card">
+                    <div class="card-title">
+                        <i class="fas fa-calendar-alt"></i>
+                        All Attendance Records
+                    </div>
+                    <table id="attendanceTable">
+                        <thead>
+                            <tr>
+                                <th>Emp ID</th>
+                                <th>Name</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Check-In</th>
+                                <th>Check-Out</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Attendance rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <nav class="bottom-nav">
+                <a href="#" class="nav-link active" data-target="attendanceView">
+                    <span>
+                        <i class="fas fa-calendar-check"></i>
+                    </span>
+                    Attendance
+                </a>
+                <a href="#" class="nav-link" data-target="profileView">
+                    <span>
+                        <i class="fas fa-user"></i>
+                    </span>
+                    Profile
+                </a>
+                <a href="#" class="nav-link" id="adminNavBtn" data-target="adminView" style="display:none;">
+                    <span>
+                        <i class="fas fa-tachometer-alt"></i>
+                    </span>
+                    Admin
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Elements ---
+            const loginView = document.getElementById('loginView');
+            const appView = document.getElementById('appView');
+            const empIdInput = document.getElementById('empIdInput');
+            const loginBtn = document.getElementById('loginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            const attendanceView = document.getElementById('attendanceView');
+            const profileView = document.getElementById('profileView');
+            const adminView = document.getElementById('adminView');
+            const adminNavBtn = document.getElementById('adminNavBtn');
+
+            const attendanceDate = document.getElementById('attendanceDate');
+            const attendanceActions = document.getElementById('attendanceActions');
+            const attendanceStatus = document.getElementById('attendanceStatus');
+
+            const profileDetails = document.getElementById('profileDetails');
+           
+            const showAddUserFormBtn = document.getElementById('showAddUserFormBtn');
+            const userFormContainer = document.getElementById('userFormContainer');
+            const userForm = document.getElementById('userForm');
+            const cancelUserFormBtn = document.getElementById('cancelUserFormBtn');
+            const usersTableBody = document.querySelector('#usersTable tbody');
+            const attendanceTableBody = document.querySelector('#attendanceTable tbody');
+
+            // --- State Management ---
+            let currentUser = null;
+            let editingUserId = null;
+
+            // --- Local Storage Helpers ---
+            const storage = {
+                getUsers: () => JSON.parse(localStorage.getItem('users')) || [],
+                setUsers: (users) => localStorage.setItem('users', JSON.stringify(users)),
+                getAttendance: () => JSON.parse(localStorage.getItem('attendance')) || [],
+                setAttendance: (attendance) => localStorage.setItem('attendance', JSON.stringify(attendance)),
+            };
+
+            // --- Helper Functions ---
+            const calculateAge = (dob) => {
+                const today = new Date();
+                const birthDate = new Date(dob);
+                let age = today.getFullYear() - birthDate.getFullYear();
+                const monthDifference = today.getMonth() - birthDate.getMonth();
+                if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) {
+                    age--;
+                }
+                return age;
+            };
+
+            // --- Initialization ---
+            const initializeData = () => {
+                if (storage.getUsers().length === 0) {
+                    const defaultUsers = [
+                        { id: 'EMP001', name: 'John Doe', dob: '1990-05-15', gender: 'Male', phone: '123-456-7890', address: '123 Main St, Anytown, USA', salary: 80000, role: 'admin', password: 'emp123' },
+                        { id: 'EMP002', name: 'Jane Smith', dob: '1992-08-22', gender: 'Female', phone: '987-654-3210', address: '456 Oak Ave, Sometown, USA', salary: 65000, role: 'employee', password: 'emp123' }
+                    ];
+                    storage.setUsers(defaultUsers);
+                }
+            };
+            initializeData();
+
+            // --- View Management ---
+            const showView = (viewId) => {
+                document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+                document.getElementById(viewId).classList.add('active');
+                document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+                document.querySelector(`.nav-link[data-target="${viewId}"]`).classList.add('active');
+            };
+
+            // --- Geolocation & Reverse Geocoding Helper ---
+            const getLocationName = () => {
+                return new Promise((resolve, reject) => {
+                    if (!navigator.geolocation) {
+                        return reject(new Error("Geolocation is not supported by this browser."));
+                    }
+
+                    navigator.geolocation.getCurrentPosition(
+                        async (position) => {
+                            const { latitude, longitude } = position.coords;
+                            try {
+                                // Using Nominatim (OpenStreetMap) for reverse geocoding
+                                const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+                                if (!response.ok) {
+                                    throw new Error('Failed to fetch location name.');
+                                }
+                                const data = await response.json();
+                                resolve(data.display_name || 'Location name not found.');
+                            } catch (error) {
+                                // Fallback to coordinates if name fetching fails
+                                resolve(`Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`);
+                            }
+                        },
+                        (error) => {
+                            reject(new Error("Unable to retrieve your location."));
+                        }
+                    );
+                });
+            };
+
+            // --- Attendance Logic ---
+            const renderAttendancePage = () => {
+                const today = new Date().toISOString().split('T')[0];
+                attendanceDate.textContent = `Date: ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
+               
+                const attendanceRecord = storage.getAttendance().find(
+                    r => r.employeeId === currentUser.id && r.date === today
+                );
+
+                attendanceActions.innerHTML = '';
+                attendanceStatus.innerHTML = '';
+
+                if (!attendanceRecord) {
+                    attendanceActions.innerHTML = `
+                        <button class="btn btn-success btn-block" id="markPresentBtn">
+                            <i class="fas fa-check-circle"></i>
+                            Mark Present
+                        </button>
+                        <button class="btn btn-danger btn-block" id="markAbsentBtn">
+                            <i class="fas fa-times-circle"></i>
+                            Mark Absent
+                        </button>
+                    `;
+                    document.getElementById('markPresentBtn').onclick = () => markAttendance('present');
+                    document.getElementById('markAbsentBtn').onclick = () => markAttendance('absent');
+                } else {
+                    let statusHTML = `<p><span class="status-indicator status-${attendanceRecord.status}"></span><strong>Status:</strong> ${attendanceRecord.status.toUpperCase()}</p>`;
+                    if (attendanceRecord.status === 'present') {
+                        if (attendanceRecord.checkIn) {
+                            statusHTML += `<p><strong>Check-In:</strong> ${attendanceRecord.checkIn.time} <br><em><i class="fas fa-map-marker-alt"></i> ${attendanceRecord.checkIn.location}</em></p>`;
+                            if (!attendanceRecord.checkOut) {
+                                attendanceActions.innerHTML = `<button class="btn btn-secondary btn-block" id="checkOutBtn">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    Check Out
+                                </button>`;
+                                document.getElementById('checkOutBtn').onclick = () => performCheckOut();
+                            } else {
+                                statusHTML += `<p><strong>Check-Out:</strong> ${attendanceRecord.checkOut.time} <br><em><i class="fas fa-map-marker-alt"></i> ${attendanceRecord.checkOut.location}</em></p>`;
+                            }
+                        } else {
+                            attendanceActions.innerHTML = `<button class="btn btn-primary btn-block" id="checkInBtn">
+                                <i class="fas fa-sign-in-alt"></i>
+                                Check In
+                            </button>`;
+                            document.getElementById('checkInBtn').onclick = () => performCheckIn();
+                        }
+                    }
+                    attendanceStatus.innerHTML = `<div class="card-title">
+                        <i class="fas fa-clipboard-list"></i>
+                        Today's Summary
+                    </div>${statusHTML}`;
+                }
+            };
+
+            const markAttendance = (status) => {
+                const today = new Date().toISOString().split('T')[0];
+                const attendance = storage.getAttendance();
+                attendance.push({ employeeId: currentUser.id, date: today, status, checkIn: null, checkOut: null });
+                storage.setAttendance(attendance);
+                renderAttendancePage();
+            };
+
+            const performCheckIn = async () => {
+                try {
+                    // Show loading state
+                    attendanceActions.innerHTML = ''; // Hide buttons
+                    attendanceStatus.innerHTML = `<div class="card-title">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Checking In...
+                    </div><p>Fetching your location, please wait...</p>`;
+                   
+                    const location = await getLocationName(); // Use the new function
+                    const time = new Date().toLocaleTimeString();
+                    const attendance = storage.getAttendance();
+                    const today = new Date().toISOString().split('T')[0];
+                    const recordIndex = attendance.findIndex(r => r.employeeId === currentUser.id && r.date === today);
+                    if (recordIndex > -1) {
+                        attendance[recordIndex].checkIn = { time, location };
+                        storage.setAttendance(attendance);
+                        renderAttendancePage();
+                    }
+                } catch (error) {
+                    alert(error.message);
+                    renderAttendancePage(); // Re-render to clear loading state on error
+                }
+            };
+           
+            const performCheckOut = async () => {
+                try {
+                    // Show loading state
+                    attendanceActions.innerHTML = ''; // Hide buttons
+                    attendanceStatus.innerHTML = `<div class="card-title">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Checking Out...
+                    </div><p>Fetching your location, please wait...</p>`;
+
+                    const location = await getLocationName(); // Use the new function
+                    const time = new Date().toLocaleTimeString();
+                    const attendance = storage.getAttendance();
+                    const today = new Date().toISOString().split('T')[0];
+                    const recordIndex = attendance.findIndex(r => r.employeeId === currentUser.id && r.date === today);
+                    if (recordIndex > -1) {
+                        attendance[recordIndex].checkOut = { time, location };
+                        storage.setAttendance(attendance);
+                        renderAttendancePage();
+                    }
+                } catch (error) {
+                    alert(error.message);
+                    renderAttendancePage(); // Re-render to clear loading state on error
+                }
+            };
+
+            // --- Profile Logic ---
+            const renderProfilePage = () => {
+                const age = currentUser.dob ? calculateAge(currentUser.dob) : 'N/A';
+                profileDetails.innerHTML = `
+                    <div class="profile-detail-item">
+                        <span class="icon">
+                            <i class="fas fa-id-badge"></i>
+                        </span>
+                        <div class="details">
+                            <div class="label">Employee ID</div>
+                            <div class="value">${currentUser.id}</div>
+                        </div>
+                    </div>
+                    <div class="profile-detail-item">
+                        <span class="icon">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        <div class="details">
+                            <div class="label">Full Name</div>
+                            <div class="value">${currentUser.name}</div>
+                        </div>
+                    </div>
+                    <div class="profile-detail-item">
+                        <span class="icon">
+                            <i class="fas fa-birthday-cake"></i>
+                        </span>
+                        <div class="details">
+                            <div class="label">Date of Birth</div>
+                            <div class="value">${currentUser.dob || 'N/A'} (Age: ${age})</div>
+                        </div>
+                    </div>
+                    <div class="profile-detail-item">
+                        <span class="icon">
+                            <i class="fas fa-venus-mars"></i>
+                        </span>
+                        <div class="details">
+                            <div class="label">Gender</div>
+                            <div class="value">${currentUser.gender || 'N/A'}</div>
+                        </div>
+                    </div>
+                    <div class="profile-detail-item">
+                        <span class="icon">
+                            <i class="fas fa-phone"></i>
+                        </span>
+                        <div class="details">
+                            <div class="label">Phone Number</div>
+                            <div class="value">${currentUser.phone || 'N/A'}</div>
+                        </div>
+                    </div>
+                    <div class="profile-detail-item">
+                        <span class="icon">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </span>
+                        <div class="details">
+                            <div class="label">Address</div>
+                            <div class="value">${currentUser.address || 'N/A'}</div>
+                        </div>
+                    </div>
+                    <div class="profile-detail-item">
+                        <span class="icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </span>
+                        <div class="details">
+                            <div class="label">Salary</div>
+                            <div class="value">$${(currentUser.salary || 0).toLocaleString()}</div>
+                        </div>
+                    </div>
+                    <div class="profile-detail-item">
+                        <span class="icon">
+                            <i class="fas fa-user-tag"></i>
+                        </span>
+                        <div class="details">
+                            <div class="label">Role</div>
+                            <div class="value">${currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)}</div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            // --- Admin Dashboard Logic ---
+            const renderAdminDashboard = () => {
+                renderUsersTable();
+                renderAttendanceTable();
+            };
+
+            const renderUsersTable = () => {
+                const users = storage.getUsers();
+                usersTableBody.innerHTML = '';
+                users.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${user.id}</td>
+                        <td>${user.name}</td>
+                        <td>${user.role}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="editUser('${user.id}')">
+                                <i class="fas fa-edit"></i>
+                                Edit
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteUser('${user.id}')">
+                                <i class="fas fa-trash"></i>
+                                Delete
+                            </button>
+                        </td>
+                    `;
+                    usersTableBody.appendChild(row);
+                });
+            };
+           
+            const renderAttendanceTable = () => {
+                const attendance = storage.getAttendance();
+                const users = storage.getUsers();
+                attendanceTableBody.innerHTML = '';
+                attendance.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(record => {
+                    const user = users.find(u => u.id === record.employeeId);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${record.employeeId}</td>
+                        <td>${user ? user.name : 'N/A'}</td>
+                        <td>${record.date}</td>
+                        <td>${record.status}</td>
+                        <td>${record.checkIn ? `${record.checkIn.time}<br><small><i class="fas fa-map-marker-alt"></i> ${record.checkIn.location}</small>` : '-'}</td>
+                        <td>${record.checkOut ? `${record.checkOut.time}<br><small><i class="fas fa-map-marker-alt"></i> ${record.checkOut.location}</small>` : '-'}</td>
+                    `;
+                    attendanceTableBody.appendChild(row);
+                });
+            };
+           
+            const showUserForm = (user = null) => {
+                editingUserId = user ? user.id : null;
+                document.getElementById('userId').value = user ? user.id : '';
+                document.getElementById('userName').value = user ? user.name : '';
+                document.getElementById('userDob').value = user ? user.dob : '';
+                document.getElementById('userGender').value = user ? user.gender : 'Male';
+                document.getElementById('userPhone').value = user ? user.phone : '';
+                document.getElementById('userAddress').value = user ? user.address : '';
+                document.getElementById('userSalary').value = user ? user.salary : '';
+                document.getElementById('userRole').value = user ? user.role : 'employee';
+                document.getElementById('userPassword').value = user ? user.password : '';
+                userFormContainer.classList.remove('hidden');
+            };
+
+            const hideUserForm = () => {
+                userFormContainer.classList.add('hidden');
+                userForm.reset();
+                editingUserId = null;
+            };
+
+            const saveUser = (e) => {
+                e.preventDefault();
+                const users = storage.getUsers();
+                const userData = {
+                    id: document.getElementById('userId').value,
+                    name: document.getElementById('userName').value,
+                    dob: document.getElementById('userDob').value,
+                    gender: document.getElementById('userGender').value,
+                    phone: document.getElementById('userPhone').value,
+                    address: document.getElementById('userAddress').value,
+                    salary: parseFloat(document.getElementById('userSalary').value) || 0,
+                    role: document.getElementById('userRole').value,
+                    password: document.getElementById('userPassword').value,
+                };
+               
+                if (editingUserId) {
+                    const index = users.findIndex(u => u.id === editingUserId);
+                    if(index > -1) users[index] = userData;
+                } else {
+                    if(users.find(u => u.id === userData.id)) {
+                        alert('Employee ID already exists!');
+                        return;
+                    }
+                    users.push(userData);
+                }
+                storage.setUsers(users);
+                hideUserForm();
+                renderUsersTable();
+            };
+
+            window.editUser = (userId) => {
+                const user = storage.getUsers().find(u => u.id === userId);
+                if(user) showUserForm(user);
+            };
+
+            window.deleteUser = (userId) => {
+                if (confirm(`Are you sure you want to delete user ${userId}?`)) {
+                    let users = storage.getUsers();
+                    users = users.filter(u => u.id !== userId);
+                    storage.setUsers(users);
+                    renderUsersTable();
+                }
+            };
+
+            // --- Login & Logout Logic ---
+            const login = () => {
+                const empId = empIdInput.value.trim().toUpperCase();
+                if (!empId) {
+                    alert('Please enter your Employee ID.');
+                    return;
+                }
+                const users = storage.getUsers();
+                const user = users.find(u => u.id === empId);
+               
+                if (user) {
+                    currentUser = user;
+                    loginView.style.display = 'none';
+                    appView.style.display = 'flex';
+                   
+                    if (currentUser.role === 'admin') {
+                        adminNavBtn.style.display = 'block';
+                    }
+                   
+                    renderAttendancePage();
+                    renderProfilePage();
+                    renderAdminDashboard();
+                } else {
+                    alert('Invalid Employee ID.');
+                }
+            };
+
+            const logout = () => {
+                if (confirm('Are you sure you want to log out?')) {
+                    currentUser = null;
+                    appView.style.display = 'none';
+                    loginView.style.display = 'flex';
+                    adminNavBtn.style.display = 'none';
+                    empIdInput.value = '';
+                }
+            };
+
+            // --- Event Listeners ---
+            loginBtn.addEventListener('click', login);
+            logoutBtn.addEventListener('click', logout);
+            empIdInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') login(); });
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetView = e.currentTarget.dataset.target;
+                    if (targetView) {
+                        showView(targetView);
+                        if (targetView === 'adminView') renderAdminDashboard();
+                    }
+                });
+            });
+
+            showAddUserFormBtn.addEventListener('click', () => showUserForm());
+            cancelUserFormBtn.addEventListener('click', hideUserForm);
+            userForm.addEventListener('submit', saveUser);
+        });
+    </script>
+</body>
+</html>
